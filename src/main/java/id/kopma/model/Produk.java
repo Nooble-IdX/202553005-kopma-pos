@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 public abstract class Produk {
     private String id, nama;
     private BigDecimal harga, stok, stokMin;
+    private byte[] foto = new byte[0];
 
     protected Produk() {}
 
@@ -47,6 +48,16 @@ public abstract class Produk {
 
     public BigDecimal getStokMin() {
         return stokMin;
+    }
+
+    public byte[] getFoto() {
+        return foto.clone();
+    }
+
+    public void setFoto(byte[] foto) {
+        if (foto == null || foto.length > 256 * 1024)
+            throw new IllegalArgumentException("Ukuran foto produk tidak valid.");
+        this.foto = foto.clone();
     }
 
     public void setId(String id) {

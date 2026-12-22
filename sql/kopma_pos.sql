@@ -19,6 +19,7 @@ CREATE TABLE pelanggan (
 CREATE TABLE produk (
   id VARCHAR(24) PRIMARY KEY, nama VARCHAR(100) NOT NULL, satuan ENUM('pcs','kg') NOT NULL,
   harga DECIMAL(16,0) NOT NULL, stok DECIMAL(12,3) NOT NULL, stok_min DECIMAL(12,3) NOT NULL,
+  foto MEDIUMBLOB NOT NULL DEFAULT (X''),
   CHECK (harga>0 AND stok>=0 AND stok_min>=0 AND CHAR_LENGTH(TRIM(nama))>0),
   CHECK (satuan='kg' OR (stok=FLOOR(stok) AND stok_min=FLOOR(stok_min)))
 ) ENGINE=InnoDB;
