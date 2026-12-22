@@ -1,0 +1,8 @@
+target/
+lib/
+db.properties
+db-test.properties
+*.class
+*.log
+.idea/
+.github/modernize/
