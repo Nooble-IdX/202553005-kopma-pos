@@ -8,6 +8,19 @@ import java.math.BigDecimal;
 
 public final class Main {
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].equals("--contoh")) {
+            contoh();
+            return;
+        }
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(id.kopma.util.Nilai.WIB));
+        javax.swing.SwingUtilities.invokeLater(
+                () -> {
+                    id.kopma.util.Tema.pasang();
+                    new id.kopma.view.Jendela().setVisible(true);
+                });
+    }
+
+    private static void contoh() {
         Penjualan jual =
                 new Penjualan(
                         new AnggotaKoperasi("C01", "Ayu", "M001"),

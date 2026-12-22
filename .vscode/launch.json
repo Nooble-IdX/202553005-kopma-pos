@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "KOPMA POS",
+      "request": "launch",
+      "mainClass": "id.kopma.Main",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "java",
+      "name": "Contoh polimorfisme PJ-001",
+      "request": "launch",
+      "mainClass": "id.kopma.Main",
+      "args": "--contoh",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
