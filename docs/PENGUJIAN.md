@@ -1,10 +1,56 @@
 # Pengujian KOPMA POS
 
-[Beranda proyek](../README.md) · [Instalasi](SETUP.md) · [Contoh laporan](LAPORAN.md) · [Tes otomatis](#menjalankan-tes-otomatis)
+[Beranda proyek](../README.md) · [White Box](#white-box) · [Black Box](#black-box) · [25 skenario UAS](#skenario-uas) · [Menjalankan tes](#menjalankan-tes-otomatis)
 
-**25 dari 25 skenario lulus** pada salinan data uji. Nomor di bawah mengikuti tabel 7.1 laporan UAS. Pengujian *black box* memeriksa hasil yang dilihat kasir. Pengujian integrasi juga memeriksa isi database ketika transaksi gagal atau dua kasir bekerja bersamaan.
+**Hasil Maven · 24 Desember 2026:** 30 tes dijalankan, 0 gagal, 0 kesalahan, 0 dilewati. Pengujian memakai database terpisah `kopma_pos_uji`.
+
+## White Box
+
+[WhiteBoxTest.java](../src/test/java/id/kopma/WhiteBoxTest.java) mengikuti alur [Penjualan.tambahDetail()](../src/main/java/id/kopma/model/Penjualan.java#L28-L37). Kasus uji dipilih berdasarkan urutan validasi, perulangan pencarian kode dan jalur keluar saat produk ditemukan.
+
+```mermaid
+flowchart TD
+    A[Tambah produk] --> B{Jumlah valid?}
+    B -- Tidak --> X[Tolak tanpa mengubah keranjang]
+    B -- Ya --> C{Masih ada baris?}
+    C -- Ya --> D{Kode sama?}
+    D -- Tidak --> C
+    D -- Ya --> E[Gabungkan jumlah dengan baris lama]
+    C -- Tidak --> F[Siapkan detail baru]
+    E --> G{Jumlah melebihi stok?}
+    F --> G
+    G -- Ya --> X
+    G -- Tidak --> H[Simpan perubahan di keranjang]
+```
+
+| ID | Jalur yang diuji | Hasil aktual |
+|:---|:---|:---|
+| WB-01 | Loop kosong saat menambah P01, lalu kode P02 berbeda meski nama sama | Dua baris terpisah, bruto Rp19.000 |
+| WB-02 | Lewati P02, temukan P01 di baris kedua melalui objek lain dengan kode sama | P02 tetap 1, P01 menjadi 3, bruto Rp18.000 |
+| WB-03 | Masukkan 0 saat P01 sudah ada | Validasi menolak sebelum penggabungan. Bruto tetap Rp5.000 |
+| WB-04 | Tambahkan 2 buku ke 2 buku yang sudah dipilih, stok hanya 3 | Jumlah tetap 2 setelah penolakan. Penambahan 1 berikutnya berhasil, bruto Rp15.000 |
+
+WB-04 juga memeriksa urutan di [DetailPenjualan.setJumlah()](../src/main/java/id/kopma/model/DetailPenjualan.java#L22-L28): pemeriksaan stok harus selesai sebelum nilai lama diganti.
 
 ## Black Box
+
+[BlackBoxTest.java](../src/test/java/id/kopma/BlackBoxTest.java) menguji aturan penjualan melalui masukan dan keluaran publik, tanpa membaca isi internal keranjang. Data uji: gula Rp16.000/kg, stok 0,750 kg. Bima adalah pelanggan umum, Ayu anggota dengan diskon 5%.
+
+| ID | Masukan | Hasil yang diharapkan | Hasil aktual |
+|:---|:---|:---|:---|
+| BB-01 | Bima, 0,001 kg | Berat positif terkecil diterima | Rp16 |
+| BB-02 | Bima, 0,749 kg | Satu gram di bawah stok diterima | Rp11.984 |
+| BB-03 | Bima, 0,750 kg | Seluruh stok boleh dibeli | Rp12.000 |
+| BB-04 | Bima, 0 kg | Tolak jumlah nol | Ditolak, tagihan Rp0 |
+| BB-05 | Bima, 0,751 kg | Tolak kelebihan satu gram | Ditolak, tagihan Rp0 |
+| BB-06 | Bima, 0,0001 kg | Tolak lebih dari tiga desimal | Ditolak, tagihan Rp0 |
+| BB-07 | Ayu, 0,750 kg, bayar Rp11.400 | Uang pas setelah diskon | Kembali Rp0 |
+| BB-08 | Ayu, 0,750 kg, bayar Rp11.401 | Kembali satu rupiah | Kembali Rp1 |
+| BB-09 | Ayu, 0,750 kg, bayar Rp11.399 lalu Rp15.000 | Tampilkan kekurangan dan izinkan koreksi | Kurang Rp1, lalu kembali Rp3.600 tanpa mengulang pesanan |
+
+## Skenario UAS
+
+**25 dari 25 skenario lulus** pada salinan data uji. Nomor di bawah mengikuti tabel 7.1 laporan UAS. Skenario ini mencakup pemeriksaan manual dan otomatis yang sebagian saling beririsan. Jumlahnya tidak dijumlahkan dengan hasil JUnit.
 
 ### Masuk dan mengelola data
 
@@ -69,9 +115,15 @@ Empat skenario berikut memerlukan database uji. Skenario 19 dan 24 di atas juga 
 
 ## Menjalankan tes otomatis
 
-Ke-25 skenario di atas mencakup langkah manual dan pemeriksaan otomatis. JUnit melaporkan **17 metode uji**: [4 model](../src/test/java/id/kopma/ModelTest.java), [12 integrasi](../src/test/java/id/kopma/IntegrasiTest.java), dan [1 PDF](../src/test/java/id/kopma/LaporanTest.java). Satu metode dapat memeriksa beberapa skenario.
+JUnit menghitung setiap kombinasi parameter sebagai satu eksekusi. Totalnya **30 tes**: 4 White Box, 9 Black Box, [4 model](../src/test/java/id/kopma/ModelTest.java), [12 integrasi](../src/test/java/id/kopma/IntegrasiTest.java) dan [1 PDF](../src/test/java/id/kopma/LaporanTest.java).
 
-**Tanpa database**, jalankan uji model dan PDF dari direktori `pom.xml`:
+**Hanya White Box dan Black Box** (13 tes, tanpa database), dari direktori `pom.xml`:
+
+```powershell
+mvn test "-Dtest=WhiteBoxTest,BlackBoxTest"
+```
+
+**Semua tes tanpa database** (18 tes, termasuk model dan PDF):
 
 ```powershell
 mvn test

@@ -88,4 +88,4 @@ Gunakan akun **simulasi kasir** `rani` / `kopma-rani` atau `dimas` / `kopma-dima
 | Kolom `foto` tidak ditemukan | Ikuti langkah pembaruan database lama di atas. |
 | Beranda kosong | Pilih tanggal data simulasi, bukan tanggal hari ini. |
 
-`mvn test` menjalankan uji model dan PDF. Untuk 12 uji integrasi, buat salinan data **terpisah** bernama `kopma_pos_uji` dengan mengganti nama database pada `CREATE DATABASE` dan `USE` di salinan SQL. Arahkan `db-test.properties` ke salinan itu menggunakan akun uji dengan izin CRUD dan TRIGGER. Jalankan `mvn clean package "-Dkopma.db=db-test.properties"`. Hasil pengujian ada di `target/surefire-reports/` dan PDF di `target/laporan/`.
+`mvn test` menjalankan 18 tes tanpa database: White Box, Black Box, model dan PDF. Untuk menyertakan 12 tes integrasi, ikuti [panduan pengujian](PENGUJIAN.md#menjalankan-tes-otomatis) dengan database `kopma_pos_uji` yang terpisah.

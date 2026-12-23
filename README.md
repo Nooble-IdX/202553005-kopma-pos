@@ -7,7 +7,8 @@
   <a href="#menjalankan-di-windows"><b>Instalasi</b></a> &nbsp; · &nbsp;
   <a href="#mencoba-fitur-kasir"><b>Fitur</b></a> &nbsp; · &nbsp;
   <a href="docs/LAPORAN.md"><b>10 laporan</b></a> &nbsp; · &nbsp;
-  <a href="docs/PENGUJIAN.md"><b>Black Box</b></a> &nbsp; · &nbsp;
+  <a href="docs/PENGUJIAN.md#white-box"><b>White Box</b></a> &nbsp; · &nbsp;
+  <a href="docs/PENGUJIAN.md#black-box"><b>Black Box</b></a> &nbsp; · &nbsp;
   <a href="#peta-kode"><b>Arsitektur</b></a>
 </p>
 
@@ -139,17 +140,17 @@ Gunakan periode **20–22 Desember 2026** pada data awal. Semua waktu mengikuti 
 
 ## Pengujian
 
-**[Black Box dan hasil 25 skenario uji →](docs/PENGUJIAN.md)**
-
-Setiap skenario mencantumkan input, hasil yang diharapkan, dan hasil aktual. Nomor skenario mengikuti laporan UAS bagian 7.1.
+**30 tes otomatis lulus** pada 24 Desember 2026. Lihat [alur White Box](docs/PENGUJIAN.md#white-box), [nilai batas Black Box](docs/PENGUJIAN.md#black-box), atau [25 skenario laporan UAS bagian 7.1](docs/PENGUJIAN.md#skenario-uas).
 
 | Pengujian otomatis | Cakupan | Hasil terakhir |
 |:---|:---|---:|
+| [White Box](src/test/java/id/kopma/WhiteBoxTest.java) | Percabangan, penggabungan produk, dan kondisi keranjang setelah gagal | 4/4 lulus |
+| [Black Box](src/test/java/id/kopma/BlackBoxTest.java) | Batas berat, stok, tunai, dan koreksi pembayaran | 9/9 lulus |
 | [Model](src/test/java/id/kopma/ModelTest.java) | Aturan produk, jumlah, dan perhitungan transaksi | 4/4 lulus |
 | [Integrasi JDBC](src/test/java/id/kopma/IntegrasiTest.java) | CRUD, status pelanggan, transaksi bersamaan, rollback, dan rekap | 12/12 lulus |
 | [PDF](src/test/java/id/kopma/LaporanTest.java) | Kop, kolom, dan total pada laporan beberapa halaman | 1/1 lulus |
 
-Jalankan `mvn test` untuk uji model dan PDF tanpa server. Untuk menjalankan **17 tes**, ikuti [panduan database uji terpisah](docs/PENGUJIAN.md#menjalankan-tes-otomatis).
+Jalankan `mvn test` untuk 18 tes tanpa server. Untuk menyertakan 12 tes integrasi JDBC, ikuti [panduan database uji terpisah](docs/PENGUJIAN.md#menjalankan-tes-otomatis).
 
 ## Peta kode
 
