@@ -33,11 +33,13 @@ Kasir koperasi mahasiswa, varian digit 5. Java SE 17+, Swing, FlatLaf, MigLayout
 
 ## Demo cepat
 
-![Penjualan](Hasil/Tangkapan%20layar/05-penjualan.png)
+[![Demo KOPMA POS selama 21 detik](Hasil/Demo-KOPMA.webp)](Hasil/Demo-KOPMA.mp4)
 
-[Contoh laporan PDF](Hasil/PDF) · [Tangkapan layar](Hasil/Tangkapan%20layar) · [Diagram sistem](docs/Diagram_KOPMA_POS.pdf)
+**[Buka video demo KOPMA POS (MP4, 21 detik)](Hasil/Demo-KOPMA.mp4)**
 
-Untuk melihat efek antarmuka tanpa menyiapkan database, buka `Hasil/Demo-KOPMA.mp4` dari folder hasil. Di aplikasi, arahkan kursor ke batang grafik untuk membaca nominal dan jumlah struk. Klik untuk menyaring tabel, lalu klik lagi untuk membatalkan pilihan. Sorotan baris mengikuti kursor. Kilau singkat pada bidang **Total** menandai perubahan tagihan.
+## Mencoba fitur kasir
+
+Di Beranda, arahkan kursor ke batang grafik untuk membaca nominal dan jumlah struk. Klik untuk menyaring tabel, lalu klik lagi untuk membatalkan pilihan. Sorotan baris mengikuti kursor. Kilau singkat pada bidang **Total** menandai perubahan tagihan.
 
 Kotak **Animasi** di Beranda mengatur transisi menu, pertumbuhan grafik saat data dimuat, dan kilau total selama aplikasi terbuka. Untuk memulai tanpa gerakan, gunakan opsi JVM `-Dkopma.tanpaAnimasi=true`. Sorotan, filter, dan perhitungan tetap berfungsi.
 
