@@ -168,7 +168,7 @@ Jalankan `mvn test` untuk uji model dan PDF tanpa server. Untuk menjalankan **17
 <details>
 <summary><b>Referensi proyek dan aset</b></summary>
 
-[Panduan lisan](docs/Panduan-lisan.md) · [Bukti transaksi](docs/Bukti-transaksi.txt) · [Skema SQL](sql/kopma_pos.sql) · [Versi dependensi](pom.xml)
+[Bukti transaksi](docs/Bukti-transaksi.txt) · [Skema SQL](sql/kopma_pos.sql) · [Versi dependensi](pom.xml)
 
 Ilustrasi kios dan logo tas dibuat untuk KOPMA POS. Latar, ilustrasi keranjang dan tujuh foto produk diolah dari rancangan `03_UI`. Lisensi [Instrument Sans](src/main/resources/InstrumentSans-LICENSE.txt) dan [Lucide](src/main/resources/Lucide-LICENSE.txt) tersedia di repositori.
 
