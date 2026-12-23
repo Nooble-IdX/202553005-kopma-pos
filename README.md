@@ -1,80 +1,183 @@
-# KOPMA POS
+<h1 align="center">
+  <img src="docs/kopma-pos.png" width="100%" alt="KOPMA POS — Kasir koperasi mahasiswa Universitas Muria Kudus">
+</h1>
 
-[Mulai dari GitHub](docs/SETUP.md) · [Aktor dan alur kasir](docs/README.md) · [10 laporan dan contoh PDF](docs/LAPORAN.md) · [Diagram](docs/Diagram_KOPMA_POS.pdf)
+<p align="center">
+  <a href="#demo-cepat"><b>Demo</b></a> &nbsp; · &nbsp;
+  <a href="#menjalankan-di-windows"><b>Instalasi</b></a> &nbsp; · &nbsp;
+  <a href="#mencoba-fitur-kasir"><b>Fitur</b></a> &nbsp; · &nbsp;
+  <a href="docs/LAPORAN.md"><b>10 laporan</b></a> &nbsp; · &nbsp;
+  <a href="docs/PENGUJIAN.md"><b>Black Box</b></a> &nbsp; · &nbsp;
+  <a href="#peta-kode"><b>Arsitektur</b></a>
+</p>
 
-![Beranda kasir dengan grafik penjualan, stok dan riwayat struk](Hasil/Tangkapan%20layar/02-beranda.png)
-
-Untuk mencoba aplikasi, ikuti **[Setup di Windows dan VS Code](docs/SETUP.md)**. Setelah masuk, pilih tanggal **22 Desember 2026** untuk mencocokkan Beranda dengan gambar di atas.
-
-Kasir koperasi mahasiswa, varian digit 5. Java SE 17+, Swing, FlatLaf, MigLayout, JDBC MySQL Connector/J 9.7.0, Apache PDFBox. Lima tabel InnoDB, dua master, satu transaksi. Waktu penjualan dan filter tanggal memakai WIB.
-
-## Menjalankan di Windows
-
-1. Buka folder repositori yang berisi `pom.xml` di VS Code dengan Extension Pack for Java. Cek `java -version` dan `javac -version`. Gunakan JDK 17 atau 21.
-2. Nyalakan MySQL 8 atau MariaDB. Dari terminal di folder ini, buka `mysql -u root -p`, lalu jalankan:
-
-   ```sql
-   SOURCE sql/kopma_pos.sql;
-   ```
-
-   Alternatif: impor file yang sama di MySQL Workbench atau phpMyAdmin. Skrip membuat `kopma_pos` dan mengisi data simulasi. Jalankan sekali pada database kosong. Untuk pemulihan, gunakan database kosong terpisah dan ubah nama database pada `CREATE DATABASE` dan `USE` di salinan SQL. Jangan mengimpor ulang ke data aktif.
-
-   **Pembaruan database lama:** cadangkan dulu dengan `mysqldump --single-transaction --hex-blob -u root -p kopma_pos > kopma_pos.sql`. Jalankan `USE kopma_pos;` lalu periksa kolom sesuai [panduan setup](docs/SETUP.md). Jika `pelanggan.aktif` belum ada, jalankan `SOURCE sql/tambah_status_pelanggan.sql;` sekali. Untuk `produk.foto` yang belum ada, jalankan `SOURCE sql/tambah_foto_produk.sql;`. Instalasi baru sudah memiliki kedua kolom.
-3. Salin `db.properties.example` ke `db.properties` di samping `pom.xml`. Sesuaikan host, port, nama database, user dan sandi **database lokal**. Contoh `user=kopma` bukan akun yang otomatis dibuat. Gunakan akun MySQL yang memiliki izin SELECT, INSERT, UPDATE dan DELETE pada `kopma_pos`. Konfigurasi lokal diabaikan Git.
-4. Jalankan dari terminal di direktori proyek dengan Maven, atau buka `Main.java` di VS Code dan tekan F5:
-
-   ```text
-   mvn clean package
-   mvn exec:java
-   ```
-
-   Maven mengambil dependensi pada penggunaan pertama. Untuk menjalankan `jalankan.bat`, siapkan `lib/` sekali dengan `mvn dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=lib`. `mvn -o package` dapat dipakai setelah seluruh dependensi dan plugin tersedia.
-5. Akun **simulasi aplikasi**: `rani` dengan `kopma-rani`, atau `dimas` dengan `kopma-dimas`. Ini berbeda dari akun MySQL. Seed hanya menyimpan salt dan hash PBKDF2. Untuk demonstrasi OOP tanpa database, gunakan `.\jalankan.bat --contoh` atau `mvn exec:java -Dexec.args=--contoh`.
+**KOPMA POS** membantu kasir melayani pembelian barang satuan dan timbang dalam satu struk. Kasir bisa mencari produk, menghitung diskon anggota, menerima uang tunai, lalu mencocokkan hasil penjualan dengan uang di laci.
 
 ## Demo cepat
 
-[![Demo KOPMA POS selama 21 detik](Hasil/Demo-KOPMA.webp)](Hasil/Demo-KOPMA.mp4)
+[![Demonstrasi antarmuka KOPMA POS selama 21 detik. Klik untuk membuka video MP4.](Hasil/Demo-KOPMA.webp)](Hasil/Demo-KOPMA.mp4)
 
-**[Buka video demo KOPMA POS (MP4, 21 detik)](Hasil/Demo-KOPMA.mp4)**
+<p align="center">
+  <a href="Hasil/Demo-KOPMA.mp4"><b>▶ Buka video demo</b></a> &nbsp; 21 detik · MP4 · 1280 × 800
+</p>
+
+## Dari keranjang ke struk
+
+<table>
+  <tr>
+    <td width="51%" valign="top">
+      <h3>Belanja Ayu · PJ-001</h3>
+      <p>Ayu membeli dua buku tulis dan 0,75 kg gula pasir. Sebagai anggota, ia mendapat diskon <b>5%</b> dari total belanja.</p>
+      <ol>
+        <li>Pilih <b>C01 · Ayu</b> di Penjualan.</li>
+        <li>Cari <code>P01</code>, tambahkan <code>2</code> buku. Cari <code>gula</code>, tambahkan <code>0,75</code> kg.</li>
+        <li>Masukkan uang tunai <code>25000</code>. Tagihan <b>Rp20.900</b>, kembalian <b>Rp4.100</b>.</li>
+      </ol>
+      <a href="Hasil/PDF/L1%20Struk%20penjualan.pdf"><b>Buka struk A5 ↗</b></a>
+    </td>
+    <td width="49%" align="center">
+      <a href="Hasil/PDF/L1%20Struk%20penjualan.pdf"><img src="docs/struk-pj-001.png" width="100%" alt="Struk PJ-001: bruto Rp22.000, diskon Rp1.100 dan neto Rp20.900"></a>
+    </td>
+  </tr>
+</table>
+
+> [!TIP]
+> `PJ-001` sudah ada di data contoh. Buka **Laporan → L1** untuk melihatnya tanpa membuat transaksi baru. Jika hanya mencoba keranjang, pilih **Batalkan struk** sebelum membayar.
+
+## Menjalankan di Windows
+
+Siapkan **JDK 17 atau 21**, **Maven 3.9** dan **MySQL 8 atau MariaDB**. Jika memakai XAMPP, nyalakan layanan MySQL. Panduan bergambar untuk VS Code dan phpMyAdmin tersedia di [SETUP.md](docs/SETUP.md).
+
+**1. Ambil proyek** dari PowerShell.
+
+```powershell
+git clone https://github.com/Nooble-IdX/202553005-kopma-pos.git
+cd 202553005-kopma-pos
+mysql -u root -p
+```
+
+**2. Impor data contoh** di terminal MySQL pada database kosong.
+
+```sql
+SOURCE sql/kopma_pos.sql;
+exit
+```
+
+Sudah punya database KOPMA POS? [Cadangkan dan periksa kolom `foto` serta `aktif`](docs/SETUP.md#2-siapkan-database) sebelum menjalankan migrasi. Jangan impor ulang data contoh.
+
+**3. Hubungkan aplikasi.** Salin konfigurasi jika belum ada, lalu isi `user` dan `password` dengan akun **database lokal**. Simpan berkas sebelum menjalankan Maven.
+
+```powershell
+if (!(Test-Path db.properties)) { Copy-Item db.properties.example db.properties }
+notepad.exe db.properties
+```
+
+```powershell
+mvn clean package
+mvn exec:java
+```
+
+**4. Masuk dengan akun simulasi kasir.**
+
+| Kasir | Nama pengguna | Sandi simulasi |
+|:---|:---|:---|
+| Rani | `rani` | `kopma-rani` |
+| Dimas | `dimas` | `kopma-dimas` |
+
+Di **Beranda**, pilih **22 Desember 2026** lalu klik **Muat**. Data awal menampilkan **4 struk** dengan neto **Rp78.150**. Klik batang pukul **12.00** untuk melihat dua struk senilai Rp31.350.
+
+<details>
+<summary><b>Alternatif: VS Code, peluncur Windows, atau contoh OOP tanpa database</b></summary>
+
+- **VS Code:** buka folder yang berisi `pom.xml`, pasang *Extension Pack for Java*, lalu tekan **F5 → KOPMA POS**.
+- **Windows:** siapkan dependensi sekali dengan `mvn dependency:copy-dependencies "-DincludeScope=runtime" "-DoutputDirectory=lib"`, lalu jalankan `.\jalankan.bat`.
+- **Tanpa database:** jalankan `mvn exec:java "-Dexec.args=--contoh"` atau `.\jalankan.bat --contoh` untuk melihat perhitungan polimorfis di konsol.
+- **Tanpa internet:** setelah Maven mengunduh semua dependensi dan plugin, gunakan `mvn -o package`.
+
+</details>
 
 ## Mencoba fitur kasir
 
-Di Beranda, arahkan kursor ke batang grafik untuk membaca nominal dan jumlah struk. Klik untuk menyaring tabel, lalu klik lagi untuk membatalkan pilihan. Sorotan baris mengikuti kursor. Kilau singkat pada bidang **Total** menandai perubahan tagihan.
+| Menu | Pintasan | Yang bisa dicoba |
+|:---|:---:|:---|
+| [Beranda](Hasil/Tangkapan%20layar/02-beranda.png) | `Alt+1` | Pilih jam pada grafik, lihat struk terkait, lalu tekan `Enter` untuk membuka rincian. |
+| [Penjualan](Hasil/Tangkapan%20layar/05-penjualan.png) | `Alt+2` | Ketik `pasir` atau `P05` untuk menyaring rak dan daftar produk. Gunakan **Uang pas** atau nominal cepat. |
+| [Pelanggan](docs/status-pelanggan.png) | `Alt+3` | Daftarkan anggota, nonaktifkan pelanggan, lalu aktifkan kembali dengan nomor yang sama. |
+| [Produk](Hasil/Tangkapan%20layar/04-produk.png) | `Alt+4` | Ubah stok, atur batas minimum, dan simpan foto produk langsung di database. |
+| [Laporan](docs/LAPORAN.md) | `Alt+5` | Pilih periode, buka struk dari rekap, lalu cetak atau ekspor PDF. |
 
-Kotak **Animasi** di Beranda mengatur transisi menu, pertumbuhan grafik saat data dimuat, dan kilau total selama aplikasi terbuka. Untuk memulai tanpa gerakan, gunakan opsi JVM `-Dkopma.tanpaAnimasi=true`. Sorotan, filter, dan perhitungan tetap berfungsi.
+<details>
+<summary><b>Apa yang terjadi jika dua kasir menjual stok terakhir?</b></summary>
 
-Di **Penjualan**, ketik sebagian nama atau kode, misalnya `gula`, `pasir` atau `P05`. Rak dan daftar **Produk** langsung mengikuti pencarian. Klik foto atau tekan Enter untuk beralih ke **Jumlah**. Ketik jumlahnya, lalu tekan Enter atau **Tambah**. Rak kembali menampilkan katalog, tujuh produk per halaman. Tombol panah muncul bila katalog lebih panjang.
+Saat pembayaran, [PenjualanService](src/main/java/id/kopma/service/PenjualanService.java) mengunci baris pelanggan dan produk, lalu memeriksa kembali status pelanggan, diskon, harga, satuan, dan stok. Jika stok hanya cukup untuk satu pembeli, hanya satu transaksi yang berhasil.
 
-Di **Pelanggan**, pilih pelanggan umum atau isi kode dan nama pelanggan baru, lalu klik **Daftarkan anggota** dan konfirmasikan. Nomor seperti `M006` dibuat otomatis saat penyimpanan. Anggota memperoleh diskon 5% pada struk baru. Struk lama memakai jenis pelanggan dan diskon saat transaksi.
+Header, detail, dan pengurangan stok memakai satu transaksi JDBC. Jika detail kedua gagal disimpan, `rollback()` membatalkan seluruh perubahan. Jika pencetak gagal setelah `commit()`, buka kembali struk lewat L1 tanpa mengulangi pembayaran.
 
-Pilih satu baris lalu klik **Nonaktifkan pelanggan** untuk menghentikan transaksi baru tanpa menghapus data. Pelanggan tetap bisa dicari di menu **Pelanggan**. Pilih **Aktifkan kembali** untuk memulihkan akses ke penjualan dengan nomor anggota yang sama.
+</details>
 
-Di **Produk**, pilih **Tambah** atau klik baris produk, lalu **Pilih foto**. Gunakan JPG/PNG hingga 5 MB, maksimum 32 megapiksel dan 12.000 piksel per sisi. Periksa pratinjau, lalu **Simpan**. Foto disalin menjadi PNG 192 × 192 piksel di database. Berkas asli boleh dipindahkan. **Hapus foto** mengembalikan gambar bawaan atau ikon paket setelah disimpan.
+<details>
+<summary><b>Bagaimana nomor anggota, foto, dan animasi dikelola?</b></summary>
 
-Setelah barang dan pelanggan dipilih, **Uang pas** mengisi nilai neto. Tombol **20.000**, **50.000** dan **100.000** mengganti nilai tunai. Nominal lain bisa langsung diketik. Pastikan uang sesuai sebelum menekan **Bayar dan buka struk**.
+- **Anggota:** klik **Daftarkan anggota** dan konfirmasi. Aplikasi membuat nomor unik saat menyimpan. Pelanggan nonaktif tetap bisa dicari, tetapi tidak bisa dipakai untuk pembayaran baru. Diskon dan harga pada struk lama tetap tersimpan.
+- **Foto:** pilih JPG atau PNG hingga 5 MB, maksimum 32 megapiksel dan 12.000 piksel per sisi. Aplikasi menyimpan salinan PNG 192 × 192 piksel. **Hapus foto** mengembalikan gambar bawaan setelah disimpan.
+- **Animasi:** kotak **Animasi** di Beranda mengatur transisi menu, grafik, dan kilau total. Untuk memulai tanpa gerakan, gunakan opsi JVM `-Dkopma.tanpaAnimasi=true`.
 
-Gunakan seed sebelum memasukkan penjualan baru. Jika tanggal komputer sudah berbeda, pilih **22-12-2026**, lalu **Muat**. Rentang laporan contoh **20-12-2026** s.d. **22-12-2026**.
+</details>
 
-* Beranda: empat struk Rp78.150. Pilih batang 12.00: dua struk Rp31.350. Ringkasan periode tetap. Klik nomor struk atau tekan Enter. Tekan Esc untuk menutup pratinjau. Batang juga dapat dipilih dengan tombol arah dan Enter. Opsi animasi tersedia di sisi grafik.
-* Alt+1 sampai Alt+5 memilih beranda, penjualan, pelanggan, produk, laporan. Ketik sebagian nama/kode lalu Cari. Pilih baris untuk mengubah. Data yang sudah dirujuk struk tidak dapat dihapus.
-* Penjualan: pilih C01, tambahkan P01 sebanyak 2 dan P05 sebanyak `0,75`. Rupiah diketik tanpa tanda baca. Tunai `25000` menghasilkan kembali Rp4.100. Pastikan total sebelum konfirmasi. Tekan Bayar hanya untuk transaksi sungguhan pada salinan latihan. Setelah berhasil, nomor baru muncul dan struk bisa diekspor. Jika cetak gagal, cari nomor itu di L1.
-* Laporan: pilih jenis, atur filter dan tekan **Tampilkan**. Pilih sebuah baris untuk menelusuri nomor struk. L1 memakai `PJ-001`; L2-01 menghasilkan 6 pelanggan, 12 struk, bruto Rp232.000, diskon Rp6.550, neto Rp225.450. L2-02: 22 Des, K1, modal `100000`, fisik `158150`, hasil kurang Rp1.000. Periode akhir inklusif. L2-05 melaporkan stok saat dibaca, bukan saldo akhir tanggal lampau.
-* L2-03 diskon, L2-04 produk, L2-06 jam ramai, L2-07 audit struk, L2-08 pasangan dan L2-09 perubahan harian menggunakan transaksi yang sama. PDFBox membuat dua tata letak: struk A5 dan rekap A4. Pratinjau dan cetak memakai dokumen PDF. Cetak fisik memerlukan printer yang dikonfigurasi pada komputer.
+### Membaca laporan
+
+Gunakan periode **20–22 Desember 2026** pada data awal. Semua waktu mengikuti WIB.
+
+| Pertanyaan | Contoh PDF | Hasil |
+|:---|:---|---:|
+| Berapa penjualan bersih koperasi? | [L2-01 · Rekap pelanggan](Hasil/PDF/L2-01%20Penjualan%20per%20pelanggan.pdf) | **Rp225.450** |
+| Berapa diskon yang diterima anggota? | [L2-03 · Manfaat anggota](Hasil/PDF/L2-03%20Manfaat%20diskon%20anggota.pdf) | **Rp6.550** |
+| Kapan kasir paling sibuk? | [L2-06 · Jam terpadat](Hasil/PDF/L2-06%20Jam%20transaksi%20terpadat.pdf) | **12.00–12.59** |
+| Apakah hitungan struk konsisten? | [L2-07 · Audit struk](Hasil/PDF/L2-07%20Pemeriksaan%20konsistensi%20struk.pdf) | **12 dari 12** |
+
+[Lihat 10 contoh PDF dan cara memeriksa selisih kas →](docs/LAPORAN.md)
 
 ## Pengujian
 
-`mvn test` menjalankan uji model dan tata letak PDF tanpa server. Uji integrasi berikut menulis data, membuat trigger kegagalan dan mengubah stok sementara. Gunakan **salinan simulasi sekali pakai**, bukan database kasir.
+**[Black Box dan hasil 25 skenario uji →](docs/PENGUJIAN.md)**
 
-1. Di **salinan** `sql/kopma_pos.sql`, ganti `kopma_pos` menjadi `kopma_pos_uji` pada dua perintah pertama. Impor ke database kosong. Jangan tambahkan transaksi sendiri sebelum tes.
-2. Salin contoh konfigurasi ke `db-test.properties`, arahkan ke `kopma_pos_uji`. Akun uji memerlukan hak TRIGGER selain hak CRUD. Pengujian dibatasi ke nama database tersebut.
-3. Jalankan `mvn clean package "-Dkopma.db=db-test.properties"`. Periksa `target/surefire-reports/` dan 10 PDF di `target/laporan/`. Bila server melarang trigger, gunakan MariaDB lokal khusus pengujian. File tersebut akan dihapus oleh `mvn clean`, jadi salin dulu bila dibutuhkan.
+Setiap skenario mencantumkan input, hasil yang diharapkan, dan hasil aktual. Nomor skenario mengikuti laporan UAS bagian 7.1.
 
-Lingkungan verifikasi: Corretto 21.0.13.1, Maven 3.9.11, MariaDB 11.8.9, Connector/J 9.7.0. Sumber kompatibel Java 17 (`--release 17`). Hasil JDBC memakai MariaDB; uji koneksi kembali pada server yang dipakai saat ujian.
+| Pengujian otomatis | Cakupan | Hasil terakhir |
+|:---|:---|---:|
+| [Model](src/test/java/id/kopma/ModelTest.java) | Aturan produk, jumlah, dan perhitungan transaksi | 4/4 lulus |
+| [Integrasi JDBC](src/test/java/id/kopma/IntegrasiTest.java) | CRUD, status pelanggan, transaksi bersamaan, rollback, dan rekap | 12/12 lulus |
+| [PDF](src/test/java/id/kopma/LaporanTest.java) | Kop, kolom, dan total pada laporan beberapa halaman | 1/1 lulus |
+
+Jalankan `mvn test` untuk uji model dan PDF tanpa server. Untuk menjalankan **17 tes**, ikuti [panduan database uji terpisah](docs/PENGUJIAN.md#menjalankan-tes-otomatis).
 
 ## Peta kode
 
-Diagram utama ada di [KOPMA_POS.drawio](docs/KOPMA_POS.drawio) dengan 17 tab. Untuk D1, buka [09 Model penjualan](docs/Class-Diagram.png), [10 Akses data](docs/10_Kelas_Akses_Data.png) dan [11 ERD](docs/ERD.png). Versi HTML, Word, PDF dan berkas per tab tersedia di [indeks diagram](docs/Buka_Diagram.html) setelah repositori diunduh.
+**Java 17+** · Swing · FlatLaf · MigLayout · JDBC · MySQL Connector/J · Apache PDFBox
 
-`src/main/java/id/kopma/Main.java` membuka `view/Jendela`. `model` menangani validasi dan perhitungan; `dao` berisi SQL; `service/PenjualanService` mengatur satu transaksi; `service/Pdf` menghasilkan dokumen. `util/Koneksi` membaca konfigurasi dan `util/Tema` menyatukan token tampilan. Baca [panduan lisan](docs/Panduan-lisan.md), [diagram](docs/KOPMA_POS.drawio) dan [bukti transaksi](docs/Bukti-transaksi.txt).
+| Bagian | Peran |
+|:---|:---|
+| [Main](src/main/java/id/kopma/Main.java) → [view](src/main/java/id/kopma/view) | Membuka jendela, membaca input, dan menampilkan hasil. |
+| [model](src/main/java/id/kopma/model) | `Pelanggan` menentukan diskon. `ProdukSatuan` dan `ProdukTimbang` menghitung subtotal sesuai jenis barang. |
+| [service](src/main/java/id/kopma/service) | Mengatur pembayaran, memproses foto, dan membuat PDF. |
+| [dao](src/main/java/id/kopma/dao) | Menjalankan SQL untuk lima tabel InnoDB lewat `PreparedStatement`. |
+| [util](src/main/java/id/kopma/util) | Menyediakan koneksi, format rupiah, validasi, dan tema aplikasi. |
 
-Ilustrasi kios dan logo tas dibuat untuk KOPMA POS. Latar, ilustrasi keranjang dan tujuh foto produk diolah dari `03_UI` rancangan. Produk tanpa foto memakai ikon paket. Font Instrument Sans (OFL) dan ikon Lucide tersedia lokal dengan teks lisensi di `src/main/resources`. Dependensi dicatat di `pom.xml`.
+[Alur kasir](docs/README.md) · [Diagram kelas](docs/Class-Diagram.png) · [Akses data](docs/10_Kelas_Akses_Data.png) · [ERD](docs/ERD.png) · [17 diagram PDF](docs/Diagram_KOPMA_POS.pdf) · [draw.io](docs/KOPMA_POS.drawio)
+
+<details>
+<summary><b>Referensi proyek dan aset</b></summary>
+
+[Panduan lisan](docs/Panduan-lisan.md) · [Bukti transaksi](docs/Bukti-transaksi.txt) · [Skema SQL](sql/kopma_pos.sql) · [Versi dependensi](pom.xml)
+
+Ilustrasi kios dan logo tas dibuat untuk KOPMA POS. Latar, ilustrasi keranjang dan tujuh foto produk diolah dari rancangan `03_UI`. Lisensi [Instrument Sans](src/main/resources/InstrumentSans-LICENSE.txt) dan [Lucide](src/main/resources/Lucide-LICENSE.txt) tersedia di repositori.
+
+</details>
+
+---
+
+<p align="center">
+  <b>Muhammad Enggar Prabowo · 202553005</b><br>
+  Sistem Informasi · Universitas Muria Kudus<br>
+  Praktek Pemrograman Berorientasi Obyek · SOB213 · Varian 5
+</p>
