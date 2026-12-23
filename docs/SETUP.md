@@ -40,7 +40,14 @@ SELECT COUNT(*) AS struk, SUM(neto) AS neto FROM penjualan WHERE status='LUNAS';
 
 Hasil awal: lima tabel, 12 struk dan neto `225450`. Alternatif: impor `sql/kopma_pos.sql` melalui tab **Import** di phpMyAdmin.
 
-**Database lama:** buat cadangan terlebih dahulu. Jangan impor ulang data contoh. Jalankan `USE kopma_pos;` dan `SHOW COLUMNS FROM produk LIKE 'foto';`. Hanya jika kolom belum ada, jalankan `SOURCE sql/tambah_foto_produk.sql;` sekali. Keluar dengan `exit`.
+**Database lama:** buat cadangan dan jalankan `USE kopma_pos;` tanpa mengimpor ulang data contoh. Periksa kedua kolom berikut. Jalankan skrip hanya untuk kolom yang belum ada, masing-masing sekali.
+
+| Pemeriksaan | Perintah bila hasil kosong |
+|---|---|
+| `SHOW COLUMNS FROM produk LIKE 'foto';` | `SOURCE sql/tambah_foto_produk.sql;` |
+| `SHOW COLUMNS FROM pelanggan LIKE 'aktif';` | `SOURCE sql/tambah_status_pelanggan.sql;` |
+
+Semua pelanggan yang ada berstatus aktif setelah migrasi. Keluar dengan `exit`.
 
 ## 3. Hubungkan aplikasi
 
@@ -81,4 +88,4 @@ Gunakan akun **simulasi kasir** `rani` / `kopma-rani` atau `dimas` / `kopma-dima
 | Kolom `foto` tidak ditemukan | Ikuti langkah pembaruan database lama di atas. |
 | Beranda kosong | Pilih tanggal data simulasi, bukan tanggal hari ini. |
 
-`mvn test` menjalankan uji model dan PDF. Untuk 11 uji integrasi, buat salinan data **terpisah** bernama `kopma_pos_uji` dengan mengganti nama database pada `CREATE DATABASE` dan `USE` di salinan SQL. Arahkan `db-test.properties` ke salinan itu menggunakan akun uji dengan izin CRUD dan TRIGGER. Jalankan `mvn clean package "-Dkopma.db=db-test.properties"`. Hasil pengujian ada di `target/surefire-reports/` dan PDF di `target/laporan/`.
+`mvn test` menjalankan uji model dan PDF. Untuk 12 uji integrasi, buat salinan data **terpisah** bernama `kopma_pos_uji` dengan mengganti nama database pada `CREATE DATABASE` dan `USE` di salinan SQL. Arahkan `db-test.properties` ke salinan itu menggunakan akun uji dengan izin CRUD dan TRIGGER. Jalankan `mvn clean package "-Dkopma.db=db-test.properties"`. Hasil pengujian ada di `target/surefire-reports/` dan PDF di `target/laporan/`.

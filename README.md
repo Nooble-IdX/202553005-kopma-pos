@@ -19,7 +19,7 @@ Kasir koperasi mahasiswa, varian digit 5. Java SE 17+, Swing, FlatLaf, MigLayout
 
    Alternatif: impor file yang sama di MySQL Workbench atau phpMyAdmin. Skrip membuat `kopma_pos` dan mengisi data simulasi. Jalankan sekali pada database kosong. Untuk pemulihan, gunakan database kosong terpisah dan ubah nama database pada `CREATE DATABASE` dan `USE` di salinan SQL. Jangan mengimpor ulang ke data aktif.
 
-   **Pembaruan database lama:** cadangkan dulu dengan `mysqldump --single-transaction --hex-blob -u root -p kopma_pos > kopma_pos.sql`. Jalankan `USE kopma_pos;` kemudian `SHOW COLUMNS FROM produk LIKE 'foto';`. Hanya jika hasilnya kosong, jalankan `SOURCE sql/tambah_foto_produk.sql;` sekali dengan akun administrator. Ini menambahkan `produk.foto` tanpa mengimpor ulang produk atau transaksi. Instalasi baru sudah memiliki kolom tersebut.
+   **Pembaruan database lama:** cadangkan dulu dengan `mysqldump --single-transaction --hex-blob -u root -p kopma_pos > kopma_pos.sql`. Jalankan `USE kopma_pos;` lalu periksa kolom sesuai [panduan setup](docs/SETUP.md). Jika `pelanggan.aktif` belum ada, jalankan `SOURCE sql/tambah_status_pelanggan.sql;` sekali. Untuk `produk.foto` yang belum ada, jalankan `SOURCE sql/tambah_foto_produk.sql;`. Instalasi baru sudah memiliki kedua kolom.
 3. Salin `db.properties.example` ke `db.properties` di samping `pom.xml`. Sesuaikan host, port, nama database, user dan sandi **database lokal**. Contoh `user=kopma` bukan akun yang otomatis dibuat. Gunakan akun MySQL yang memiliki izin SELECT, INSERT, UPDATE dan DELETE pada `kopma_pos`. Konfigurasi lokal diabaikan Git.
 4. Jalankan dari terminal di direktori proyek dengan Maven, atau buka `Main.java` di VS Code dan tekan F5:
 
@@ -44,6 +44,8 @@ Kotak **Animasi** di Beranda mengatur transisi menu, pertumbuhan grafik saat dat
 Di **Penjualan**, ketik sebagian nama atau kode, misalnya `gula`, `pasir` atau `P05`. Rak dan daftar **Produk** langsung mengikuti pencarian. Klik foto atau tekan Enter untuk beralih ke **Jumlah**. Ketik jumlahnya, lalu tekan Enter atau **Tambah**. Rak kembali menampilkan katalog, tujuh produk per halaman. Tombol panah muncul bila katalog lebih panjang.
 
 Di **Pelanggan**, pilih pelanggan umum atau isi kode dan nama pelanggan baru, lalu klik **Daftarkan anggota** dan konfirmasikan. Nomor seperti `M006` dibuat otomatis saat penyimpanan. Anggota memperoleh diskon 5% pada struk baru. Struk lama memakai jenis pelanggan dan diskon saat transaksi.
+
+Pilih satu baris lalu klik **Nonaktifkan pelanggan** untuk menghentikan transaksi baru tanpa menghapus data. Pelanggan tetap bisa dicari di menu **Pelanggan**. Pilih **Aktifkan kembali** untuk memulihkan akses ke penjualan dengan nomor anggota yang sama.
 
 Di **Produk**, pilih **Tambah** atau klik baris produk, lalu **Pilih foto**. Gunakan JPG/PNG hingga 5 MB, maksimum 32 megapiksel dan 12.000 piksel per sisi. Periksa pratinjau, lalu **Simpan**. Foto disalin menjadi PNG 192 × 192 piksel di database. Berkas asli boleh dipindahkan. **Hapus foto** mengembalikan gambar bawaan atau ikon paket setelah disimpan.
 

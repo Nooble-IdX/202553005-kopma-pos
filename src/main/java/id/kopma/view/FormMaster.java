@@ -147,7 +147,7 @@ abstract class FormMaster<T> extends JPanel {
         muat(null);
     }
 
-    private void muat(String pesanSukses) {
+    protected final void muat(String pesanSukses) {
         String teks = cari.getText().strip(), pilihan = (String) filter.getSelectedItem();
         boolean semua = filter.getSelectedIndex() == 0;
         status.setText("Memuat " + namaMaster + "…");
@@ -191,6 +191,7 @@ abstract class FormMaster<T> extends JPanel {
                     switch (kolom[i]) {
                         case "Kode", "Stok" -> 58;
                         case "Nama produk", "Nama pelanggan" -> 150;
+                        case "Status" -> 88;
                         case "Harga" -> 100;
                         case "Minimum" -> 94;
                         case "Satuan" -> 74;

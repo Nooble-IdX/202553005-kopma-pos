@@ -300,6 +300,10 @@ final class Ui {
                                 s.equals("Cek stok") || s.startsWith("−") || nama.equals("Sisa")
                                         ? STOK
                                         : c == 0 || s.equals("Anggota") ? HIJAU : TINTA);
+                        if (nama.equals("Status") && (s.equals("Aktif") || s.equals("Nonaktif"))) {
+                            setForeground(s.equals("Aktif") ? HIJAU : STOK);
+                            if (s.equals("Nonaktif") && !sel && !hover) setBackground(PERINGATAN);
+                        }
                         if (nama.equals("Sisa")
                                 || (nama.equals("Stok")
                                         && table.getClientProperty("stokRendah")

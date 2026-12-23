@@ -200,7 +200,7 @@ final class FormPenjualan extends JPanel {
         if (tertunda != null) return;
         pemuatan.baca(
                 this,
-                () -> new Master(new PelangganDao().cariSemua(), new ProdukDao().cariSemua()),
+                () -> new Master(new PelangganDao().cariAktif(), new ProdukDao().cariSemua()),
                 data -> {
                     memuat = true;
                     Pelanggan lama = (Pelanggan) pelanggan.getSelectedItem();

@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 
 public abstract class Pelanggan {
     private String id, nama, noAnggota;
+    private boolean aktif = true;
 
     protected Pelanggan() {}
 
@@ -31,6 +32,14 @@ public abstract class Pelanggan {
 
     public String getNoAnggota() {
         return noAnggota;
+    }
+
+    public boolean isAktif() {
+        return aktif;
+    }
+
+    public void setAktif(boolean aktif) {
+        this.aktif = aktif;
     }
 
     public void setId(String id) {

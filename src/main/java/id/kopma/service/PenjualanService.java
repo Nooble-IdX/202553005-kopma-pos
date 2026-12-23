@@ -49,6 +49,8 @@ public final class PenjualanService {
     private void periksa(Connection c, Pelanggan pilih, List<DetailPenjualan> urutan)
             throws SQLException {
         Pelanggan terbaru = pelanggan.kunci(c, pilih.getId());
+        if (!terbaru.isAktif())
+            throw new IllegalArgumentException("Pelanggan sudah nonaktif. Pilih pelanggan aktif.");
         if (!terbaru.getNama().equals(pilih.getNama())
                 || !terbaru.getJenis().equals(pilih.getJenis())
                 || terbaru.getDiskonPersen().compareTo(pilih.getDiskonPersen()) != 0)

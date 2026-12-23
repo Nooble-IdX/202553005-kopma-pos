@@ -20,9 +20,9 @@ public final class PelangganDao implements Dao<Pelanggan> {
                         c.prepareStatement(
                                 baru
                                         ? "INSERT INTO pelanggan(nama,no_anggota,id,jenis)"
-                                              + " VALUES(?,?,?,'Anggota')"
+                                                + " VALUES(?,?,?,'Anggota')"
                                         : "UPDATE pelanggan SET nama=?,no_anggota=?,jenis='Anggota'"
-                                              + " WHERE id=? AND jenis='Umum'")) {
+                                                + " WHERE id=? AND jenis='Umum' AND aktif=TRUE")) {
             for (int upaya = 1; ; upaya++) {
                 String nomor;
                 try (ResultSet r = baca.executeQuery()) {
@@ -52,27 +52,29 @@ public final class PelangganDao implements Dao<Pelanggan> {
                 PreparedStatement ps =
                         c.prepareStatement(
                                 "UPDATE pelanggan SET nama=?,jenis=?,no_anggota=? WHERE id=? AND"
-                                    + " no_anggota <=> ?")) {
+                                        + " no_anggota <=> ? AND aktif=?")) {
             Jdbc.isi(
                     ps,
                     baru.getNama(),
                     baru.getJenis(),
                     baru.getNoAnggota(),
                     lama.getId(),
-                    lama.getNoAnggota());
+                    lama.getNoAnggota(),
+                    lama.isAktif());
             if (ps.executeUpdate() != 1)
-                throw new IllegalArgumentException("Keanggotaan sudah berubah. Muat ulang data.");
+                throw new IllegalArgumentException("Status pelanggan berubah. Muat ulang data.");
         }
     }
 
     @Override
     public void simpan(Pelanggan p) throws SQLException {
         Jdbc.tulis(
-                "INSERT INTO pelanggan (id,nama,jenis,no_anggota) VALUES (?,?,?,?)",
+                "INSERT INTO pelanggan (id,nama,jenis,no_anggota,aktif) VALUES (?,?,?,?,?)",
                 p.getId(),
                 p.getNama(),
                 p.getJenis(),
-                p.getNoAnggota());
+                p.getNoAnggota(),
+                p.isAktif());
     }
 
     @Override
@@ -83,6 +85,10 @@ public final class PelangganDao implements Dao<Pelanggan> {
                 p.getJenis(),
                 p.getNoAnggota(),
                 p.getId());
+    }
+
+    public void ubahStatus(String id, boolean aktif) throws SQLException {
+        Jdbc.tulis("UPDATE pelanggan SET aktif=? WHERE id=? AND aktif<>?", aktif, id, aktif);
     }
 
     @Override
@@ -97,13 +103,22 @@ public final class PelangganDao implements Dao<Pelanggan> {
 
     @Override
     public List<Pelanggan> cari(String teks, String jenis) throws SQLException {
+        return cari(teks, jenis, false);
+    }
+
+    public List<Pelanggan> cariAktif() throws SQLException {
+        return cari("", "", true);
+    }
+
+    private List<Pelanggan> cari(String teks, String jenis, boolean hanyaAktif)
+            throws SQLException {
         List<Pelanggan> hasil = new ArrayList<>();
         String sql =
                 "SELECT * FROM pelanggan WHERE (LOCATE(?,nama)>0 OR LOCATE(?,id)>0) AND (?='' OR"
-                        + " jenis=?) ORDER BY id";
+                        + " jenis=?) AND (?=FALSE OR aktif=TRUE) ORDER BY id";
         try (Connection c = Koneksi.buka();
                 PreparedStatement ps = c.prepareStatement(sql)) {
-            Jdbc.isi(ps, teks, teks, jenis, jenis);
+            Jdbc.isi(ps, teks, teks, jenis, jenis, hanyaAktif);
             try (ResultSet r = ps.executeQuery()) {
                 while (r.next()) hasil.add(baca(r));
             }
@@ -125,8 +140,11 @@ public final class PelangganDao implements Dao<Pelanggan> {
 
     private Pelanggan baca(ResultSet r) throws SQLException {
         String id = r.getString("id"), nama = r.getString("nama");
-        return r.getString("jenis").equals("Anggota")
-                ? new AnggotaKoperasi(id, nama, r.getString("no_anggota"))
-                : new Umum(id, nama);
+        Pelanggan p =
+                r.getString("jenis").equals("Anggota")
+                        ? new AnggotaKoperasi(id, nama, r.getString("no_anggota"))
+                        : new Umum(id, nama);
+        p.setAktif(r.getBoolean("aktif"));
+        return p;
     }
 }

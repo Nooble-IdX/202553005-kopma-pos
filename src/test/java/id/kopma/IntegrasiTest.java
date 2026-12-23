@@ -252,6 +252,34 @@ class IntegrasiTest {
     }
 
     @Test
+    void pelangganNonaktifTidakBisaMembayarKeranjangLama() throws Exception {
+        Penjualan lama = keranjang();
+        String nomor = lama.getPelanggan().getNoAnggota();
+        var stok = barang.cari("P01").get(0).getStok();
+        orang.ubahStatus("C01", false);
+        try {
+            var p = orang.cari("C01", "Anggota").get(0);
+            assertFalse(p.isAktif());
+            assertEquals(nomor, p.getNoAnggota());
+            assertTrue(orang.cariAktif().stream().noneMatch(x -> x.getId().equals("C01")));
+            assertThrows(IllegalArgumentException.class, () -> orang.ubahStatus("C01", false));
+            var e = assertThrows(IllegalArgumentException.class, () -> layanan.simpan(lama));
+            assertTrue(e.getMessage().contains("nonaktif"));
+            assertFalse(new PenjualanDao().tersimpan(lama));
+            assertEquals(stok, barang.cari("P01").get(0).getStok());
+            assertTrue(laporan.struk("PJ-001").catatan().toString().contains("Rp20.900"));
+            assertTrue(
+                    laporan.rekap(1, periode, null, null, null)
+                            .catatan()
+                            .toString()
+                            .contains("Rp225.450"));
+        } finally {
+            orang.ubahStatus("C01", true);
+        }
+        assertTrue(orang.cariAktif().stream().anyMatch(p -> nomor.equals(p.getNoAnggota())));
+    }
+
+    @Test
     void rollbackDetailKedua() throws Exception {
         Penjualan j = keranjang();
         perintah(

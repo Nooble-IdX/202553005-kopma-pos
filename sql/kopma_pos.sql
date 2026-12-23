@@ -11,6 +11,7 @@ CREATE TABLE petugas (
 CREATE TABLE pelanggan (
   id VARCHAR(24) PRIMARY KEY, nama VARCHAR(100) NOT NULL,
   jenis ENUM('Umum','Anggota') NOT NULL, no_anggota VARCHAR(24) UNIQUE,
+  aktif BOOLEAN NOT NULL DEFAULT TRUE CHECK (aktif IN (0,1)),
   CHECK (CHAR_LENGTH(TRIM(nama)) > 0),
   CHECK ((jenis='Umum' AND no_anggota IS NULL) OR
          (jenis='Anggota' AND no_anggota IS NOT NULL AND CHAR_LENGTH(TRIM(no_anggota))>0))

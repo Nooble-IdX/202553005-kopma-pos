@@ -21,10 +21,15 @@ Kasir memasukkan nama pengguna dan sandi. Jika verifikasi gagal, kasir tetap di 
 | Tugas kasir | Respons aplikasi |
 |---|---|
 | Cari pelanggan lewat nama atau kode. Pilih pelanggan umum, klik **Daftarkan anggota**, lalu konfirmasi. | Sistem membuat nomor unik saat menyimpan. Pelanggan umum sebelumnya memiliki `no_anggota = NULL`. Diskon anggota 5% berlaku untuk transaksi berikutnya. |
+| Pilih baris lalu konfirmasikan **Nonaktifkan pelanggan** atau **Aktifkan kembali**. | Kolom Status menampilkan Aktif atau Nonaktif. Penjualan hanya menawarkan pelanggan aktif dan memeriksa kembali status saat pembayaran. Nomor anggota dan laporan lama tetap tersedia. |
 | Klik **Tambah** di Produk, isi kode, nama, satuan, harga, stok dan batas minimum. Klik **Pilih foto**, periksa gambar, lalu **Simpan**. | JPG atau PNG hingga 5 MB disalin ke database dalam bentuk PNG 192 × 192 piksel. Berkas sumber boleh dipindahkan. |
 | Ubah stok atau hapus data yang dipilih. | Jika stok berubah sejak dibaca, kasir harus memuat ulang. Data yang dirujuk struk tidak dapat dihapus. |
 
-![Alur tambah, ubah, pendaftaran anggota dan foto](diagram/png/03_Aktivitas_Master.png)
+![Alur tambah, ubah status, pendaftaran anggota dan foto](diagram/png/03_Aktivitas_Master.png)
+
+Contoh: setelah Ayu dinonaktifkan, nomor `M001` tetap ada. Untuk melayani Ayu lagi, pilih barisnya, klik **Aktifkan kembali**, lalu konfirmasi. Jika kasir lain sudah membuka keranjang untuk Ayu, pembayaran akan ditolak selama statusnya nonaktif.
+
+![Status Nonaktif dan tombol Aktifkan kembali pada formulir pelanggan](status-pelanggan.png)
 
 ## 3. Layani penjualan
 

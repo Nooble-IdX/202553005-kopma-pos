@@ -1,6 +1,7 @@
 package id.kopma.view;
 
 import static id.kopma.util.Nilai.*;
+import static id.kopma.util.Tema.*;
 import static id.kopma.view.Ui.*;
 
 import id.kopma.dao.PelangganDao;
@@ -13,6 +14,7 @@ final class FormPelanggan extends FormMaster<Pelanggan> {
     private final PelangganDao pelanggan;
     private final JButton daftar =
             tombol("Daftarkan anggota", "badge-percent", false, this::daftar);
+    private final JButton ubahStatus = aksi("Nonaktifkan pelanggan", this::ubahStatus);
 
     FormPelanggan(Pemuatan pemuatan) {
         this(pemuatan, new PelangganDao());
@@ -27,12 +29,14 @@ final class FormPelanggan extends FormMaster<Pelanggan> {
                 "Kode",
                 "Nama pelanggan",
                 "Jenis",
-                "No. anggota");
+                "No. anggota",
+                "Status");
         pelanggan = dao;
         nomor.setEditable(false);
         form.add(bidang("Jenis pelanggan", jenis));
         form.add(bidang("Nomor anggota", nomor), "wrap");
         form.add(daftar, "span,growx,h 41!,wrap");
+        form.add(ubahStatus, "span,growx,h 41!,wrap");
         jenis.addActionListener(e -> statusAnggota());
         akhir(
                 "Diskon anggota "
@@ -46,8 +50,36 @@ final class FormPelanggan extends FormMaster<Pelanggan> {
         nomor.setText(anggota ? tersimpan : null);
         nomor.putClientProperty(
                 "JTextField.placeholderText", anggota ? "Otomatis saat simpan" : "—");
-        daftar.setEnabled(tersimpan == null);
+        daftar.setEnabled(jenis.isEnabled() && tersimpan == null);
         daftar.setText(tersimpan == null ? "Daftarkan anggota" : "Sudah terdaftar");
+    }
+
+    private void ubahStatus() {
+        Pelanggan p = pilihan();
+        if (p == null) return;
+        if (!nama.getText().strip().equals(p.getNama())
+                || !p.getJenis().equals(jenis.getSelectedItem()))
+            throw new IllegalArgumentException(
+                    "Simpan atau batalkan perubahan sebelum mengubah status.");
+        boolean aktif = !p.isAktif();
+        String tindakan = aktif ? "Aktifkan kembali " : "Nonaktifkan ";
+        String dampak =
+                aktif
+                        ? "Pelanggan dapat dipilih lagi saat penjualan."
+                        : "Pelanggan tidak dapat dipilih untuk penjualan baru.\n"
+                              + "Nomor anggota dan riwayat struk tetap tersimpan.";
+        if (!yakin(this, tindakan + p.getNama() + " (" + p.getId() + ")?\n" + dampak)) return;
+        proses(
+                this,
+                () -> {
+                    pelanggan.ubahStatus(p.getId(), aktif);
+                    return p.getId();
+                },
+                id ->
+                        muat(
+                                "Pelanggan "
+                                        + id
+                                        + (aktif ? " diaktifkan kembali." : " dinonaktifkan.")));
     }
 
     private void daftar() {
@@ -96,12 +128,21 @@ final class FormPelanggan extends FormMaster<Pelanggan> {
     @Override
     protected Object[] baris(Pelanggan p) {
         return new Object[] {
-            p.getId(), p.getNama(), p.getJenis(), p.getNoAnggota() == null ? "—" : p.getNoAnggota()
+            p.getId(),
+            p.getNama(),
+            p.getJenis(),
+            p.getNoAnggota() == null ? "—" : p.getNoAnggota(),
+            p.isAktif() ? "Aktif" : "Nonaktif"
         };
     }
 
     @Override
     protected void tampilkan(Pelanggan p) {
+        boolean aktif = p == null || p.isAktif();
+        jenis.setEnabled(aktif);
+        ubahStatus.setEnabled(p != null);
+        ubahStatus.setText(aktif ? "Nonaktifkan pelanggan" : "Aktifkan kembali");
+        ubahStatus.setForeground(aktif ? STOK : HIJAU);
         if (p != null) {
             kode.setText(p.getId());
             nama.setText(p.getNama());
